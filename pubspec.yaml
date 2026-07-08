@@ -15,7 +15,7 @@ dependencies:
   dart_freetype:
     git:
       url: https://github.com/klsruan/dart_freetype.git
-      ref: b11c9cd41a9a84ddc9ecdd2c75c92df1540bdeb5
+      ref: 29f11bca450fb33b169c60c30561c1aa6ae2a97a
   ffi: ^2.1.4
   path: ^1.9.1
 
