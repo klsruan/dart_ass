@@ -1,10 +1,10 @@
-import 'dart:io';
 import 'ass/ass.dart';
 import 'ass/ass_alpha.dart';
 import 'ass/ass_color.dart';
 import 'ass/ass_struct.dart';
 import 'ass/ass_text.dart';
 import 'ass/ass_time.dart';
+import 'file_io.dart';
 
 /// Utility conversions between SRT and ASS.
 ///
@@ -154,12 +154,7 @@ Future<Ass> convertSrtFileToAss(
   String fontName = 'Arial',
   double fontSize = 48,
 }) async {
-  final srtFile = File(srtPath);
-  if (!await srtFile.exists()) {
-    throw Exception('File not found: $srtPath');
-  }
-
-  final content = await srtFile.readAsString();
+  final content = await readFileString(srtPath);
   return convertSrtToAss(
     content,
     filePath: assFilePath ?? srtPath,
@@ -212,13 +207,8 @@ Future<String> convertAssFileToSrt(
   String assPath, {
   bool includeComments = false,
 }) async {
-  final assFile = File(assPath);
-  if (!await assFile.exists()) {
-    throw Exception('File not found: $assPath');
-  }
-
   final ass = Ass(filePath: assPath);
-  await ass.parse();
+  await ass.parseContent(await readFileString(assPath));
   return convertAssToSrt(ass, includeComments: includeComments);
 }
 

@@ -1,10 +1,10 @@
-import 'dart:io';
 import 'dart:async';
 import 'ass_color.dart';
 import 'ass_alpha.dart';
 import 'ass_time.dart';
 import 'ass_text.dart';
 import 'ass_struct.dart';
+import '../file_io.dart';
 import '../version.dart';
 
 /// An in-memory representation of an Advanced SubStation Alpha (`.ass`) file.
@@ -27,14 +27,15 @@ class Ass {
   Ass({required this.filePath});
 
   Future<void> parse() async {
-    final File config = File(filePath);
+    await _parseLines(await readFileLines(filePath));
+  }
 
-    if (!await config.exists()) {
-      throw Exception('File not found: $filePath');
-    }
+  Future<void> parseContent(String content) async {
+    final normalized = content.replaceAll('\r\n', '\n').replaceAll('\r', '\n');
+    await _parseLines(normalized.split('\n'));
+  }
 
-    List<String> lines = config.readAsLinesSync();
-
+  Future<void> _parseLines(List<String> lines) async {
     final RegExp sectionRegExp = RegExp(r'^\[(.+)\]$');
     final RegExp titleExp = RegExp(r'^Title:\s*(.*)');
     final RegExp wrapStyleExp = RegExp(r'^WrapStyle:\s*(\d+)');
@@ -351,12 +352,7 @@ class Ass {
   }
 
   Future<void> toFile(String path) async {
-    String raw = toString();
-    File file = File(path);
-    IOSink sink = file.openWrite();
-    sink.write(raw);
-    await sink.flush();
-    await sink.close();
+    await writeFileString(path, toString());
   }
 
   @override
